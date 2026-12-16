@@ -31,6 +31,14 @@ pipeline {
                 sh 'apt-get update && apt-get install -y git unzip libzip-dev'
                 sh 'docker-php-ext-install zip pdo_mysql'
                 sh 'curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer'
+
+                // Let root inside the container use the Jenkins-owned workspace
+                sh 'git config --global --add safe.directory "$WORKSPACE"'
+
+                // Laravel needs these folders; they are often gitignored, so create them here
+                sh 'mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions storage/framework/views storage/logs'
+                sh 'chmod -R 775 bootstrap/cache storage'
+
                 sh 'mv .env.sample .env'
                 sh 'composer install'
                 sh 'php artisan migrate'
