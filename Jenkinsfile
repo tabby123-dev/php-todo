@@ -25,12 +25,26 @@ pipeline {
                 }
             }
             steps {
+                // Debian Buster (the base of php:7.4-cli) is end-of-life, so its
+                // apt repositories have moved to the archive server.
+                sh 'sed -i "s/deb.debian.org/archive.debian.org/g; s/security.debian.org/archive.debian.org/g; /buster-updates/d" /etc/apt/sources.list'
+                sh 'apt-get update && apt-get install -y git unzip libzip-dev'
+                sh 'docker-php-ext-install zip pdo_mysql'
+                sh 'curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer'
+
+                // Let root in the container use the Jenkins-owned workspace
+                sh 'git config --global --add safe.directory "$WORKSPACE"'
+
+                // Laravel needs these folders before composer install runs
+                sh 'mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions storage/framework/views storage/logs'
+                sh 'chmod -R 775 bootstrap/cache storage'
+
                 withCredentials([usernamePassword(credentialsId: 'DB_PASSWORD',
                                                 usernameVariable: 'DB_USER',
                                                 passwordVariable: 'DB_PASS')]) {
-                    sh 'sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=${DB_PASS}|" .env.sample'
-                    sh 'sed -i "s|^DB_USERNAME=.*|DB_USERNAME=${DB_USER}|" .env.sample'
                     sh 'mv .env.sample .env'
+                    sh 'sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=${DB_PASS}|" .env'
+                    sh 'sed -i "s|^DB_USERNAME=.*|DB_USERNAME=${DB_USER}|" .env'
                     sh 'composer install'
                     sh 'php artisan migrate'
                     sh 'php artisan db:seed'
