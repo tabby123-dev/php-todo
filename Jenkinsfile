@@ -1,11 +1,30 @@
 pipeline {
     agent any
 
-    stages {
-        stage('Pipeline Setup') {
+  stages {
+
+      stage("Initial cleanup") {
             steps {
-                echo 'PHP Todo CI/CD Pipeline initialized successfully!'
+              dir("${WORKSPACE}") {
+                deleteDir()
+              }
             }
+          }
+
+    stage('Checkout SCM') {
+      steps {
+            git branch: 'main', url: 'https://github.com/tabby123-dev/php-todo.git'
         }
     }
+
+    stage('Prepare Dependencies') {
+      steps {
+            sh 'mv .env.sample .env'
+            sh 'composer install'
+            sh 'php artisan migrate'
+            sh 'php artisan db:seed'
+            sh 'php artisan key:generate'
+        }
+    }
+  }
 }
