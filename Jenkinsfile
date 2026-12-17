@@ -2,7 +2,6 @@ pipeline {
     agent any
 
     stages {
-
         stage("Initial cleanup") {
             steps {
                 dir("${WORKSPACE}") {
@@ -10,13 +9,11 @@ pipeline {
                 }
             }
         }
-
         stage('Checkout SCM') {
             steps {
                 git branch: 'main', url: 'https://github.com/tabby123-dev/php-todo.git'
             }
         }
-
         stage('Prepare Dependencies') {
             agent {
                 docker {
@@ -85,7 +82,7 @@ pipeline {
                 always {
                     archiveArtifacts artifacts: 'build/logs/phploc.csv', allowEmptyArchive: true
 
-                    // 1. Size: lines of code (already working)
+                    // 1. Size: lines of code 
                     plot csvFileName: 'phploc-size.csv',
                         group: 'phploc',
                         title: 'Size - Lines of Code',
