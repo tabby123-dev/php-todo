@@ -81,53 +81,20 @@ pipeline {
                 sh 'mkdir -p build/logs'
                 sh 'phploc app/ --log-csv build/logs/phploc.csv'
             }
-        }
-    }
-    post {
-        always {
-            archiveArtifacts artifacts: 'build/logs/phploc.csv', allowEmptyArchive: true
+            post {
+                always {
+                    sh 'ls -l build/logs/'
+                    archiveArtifacts artifacts: 'build/logs/phploc.csv', allowEmptyArchive: true
 
-            // Size: lines of code
-            plot csvFileName: 'phploc-size.csv',
-                group: 'phploc',
-                title: 'Size - Lines of Code',
-                style: 'line',
-                numBuilds: '100',
-                yaxis: 'Count',
-                csvSeries: [[file: 'build/logs/phploc.csv', inclusionFlag: 'OFF', url: '']]
-
-            // Structure: counts of files, classes and methods
-            plot csvFileName: 'phploc-structure.csv',
-                 group: 'phploc',
-                 title: 'Structure - Counts',
-                 style: 'line',
-                 numBuilds: '100',
-                 yaxis: 'Count',
-                 csvSeries: [[file: 'build/logs/phploc.csv', inclusionFlag: 'INCLUDE_BY_STRING',
-                              exclusionValues: 'Lines of Code (LOC),Cyclomatic Complexity / Lines of Code,Comment Lines of Code (CLOC),Non-Comment Lines of Code (NCLOC),Logical Lines of Code (LLOC),LLOC outside functions or classes,Classes Length (LLOC),Cyclomatic Complexity / Number of Classes,Cyclomatic Complexity / Number of Methods,Functions Length (LLOC),Average Function Length (LLOC),Average Class Length,Average Method Length,Average Methods per Class,Average Lines of Code,Non-Static Methods,Static Methods,Public Methods,Non-Public Methods,Protected Methods,Private Methods,Non-Static Attribute Accesses,Static Attribute Accesses,Non-Static Method Calls,Static Method Calls,Global Variable Accesses,Super-Global Variable Accesses,Global Constant Accesses,Attribute Accesses,Method Calls,Global Accesses,Test Methods,Test Classes',
-                              url: '']]
-
-            // Complexity: classes and methods by visibility, cyclomatic averages
-            plot csvFileName: 'phploc-complexity.csv',
-                 group: 'phploc',
-                 title: 'Methods and Classes',
-                 style: 'line',
-                 numBuilds: '100',
-                 yaxis: 'Count',
-                 csvSeries: [[file: 'build/logs/phploc.csv', inclusionFlag: 'INCLUDE_BY_STRING',
-                              exclusionValues: 'Lines of Code (LOC),Cyclomatic Complexity / Lines of Code,Comment Lines of Code (CLOC),Non-Comment Lines of Code (NCLOC),Logical Lines of Code (LLOC),LLOC outside functions or classes,Directories,Files,Namespaces,Interfaces,Traits,Final Classes,Non-Final Classes,Classes Length (LLOC),Functions,Named Functions,Anonymous Functions,Functions Length (LLOC),Average Function Length (LLOC),Constants,Global Constants,Class Constants,Public Class Constants,Non-Public Class Constants,Attribute Accesses,Non-Static Attribute Accesses,Static Attribute Accesses,Method Calls,Non-Static Method Calls,Static Method Calls,Global Accesses,Global Variable Accesses,Super-Global Variable Accesses,Global Constant Accesses,Test Classes,Test Methods,Average Class Length,Average Method Length,Average Function Length (LLOC),Average Methods per Class,Cyclomatic Complexity / Number of Methods',
-                              url: '']]
-
-            // Testing: test classes and methods
-            plot csvFileName: 'phploc-testing.csv',
-                 group: 'phploc',
-                 title: 'Testing',
-                 style: 'line',
-                 numBuilds: '100',
-                 yaxis: 'Count',
-                 csvSeries: [[file: 'build/logs/phploc.csv', inclusionFlag: 'INCLUDE_BY_STRING',
-                              exclusionValues: 'Lines of Code (LOC),Cyclomatic Complexity / Lines of Code,Comment Lines of Code (CLOC),Non-Comment Lines of Code (NCLOC),Logical Lines of Code (LLOC),LLOC outside functions or classes,Directories,Files,Namespaces,Interfaces,Traits,Classes,Abstract Classes,Concrete Classes,Final Classes,Non-Final Classes,Classes Length (LLOC),Methods,Non-Static Methods,Static Methods,Public Methods,Non-Public Methods,Protected Methods,Private Methods,Cyclomatic Complexity / Number of Classes,Cyclomatic Complexity / Number of Methods,Functions,Named Functions,Anonymous Functions,Functions Length (LLOC),Average Function Length (LLOC),Average Class Length,Average Method Length,Average Methods per Class,Constants,Global Constants,Class Constants,Public Class Constants,Non-Public Class Constants,Attribute Accesses,Non-Static Attribute Accesses,Static Attribute Accesses,Method Calls,Non-Static Method Calls,Static Method Calls,Global Accesses,Global Variable Accesses,Super-Global Variable Accesses,Global Constant Accesses',
-                              url: '']]
+                    plot csvFileName: 'phploc-size.csv',
+                        group: 'phploc',
+                        title: 'Size - Lines of Code',
+                        style: 'line',
+                        numBuilds: '100',
+                        yaxis: 'Count',
+                        csvSeries: [[file: 'build/logs/phploc.csv', inclusionFlag: 'OFF', url: '']]
+                }
+            }
         }
     }
 }
