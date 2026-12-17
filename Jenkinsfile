@@ -89,14 +89,12 @@ pipeline {
 
             // Size: lines of code
             plot csvFileName: 'phploc-size.csv',
-                 group: 'phploc',
-                 title: 'Size - Lines of Code',
-                 style: 'line',
-                 numBuilds: '100',
-                 yaxis: 'Lines of Code',
-                 csvSeries: [[file: 'build/logs/phploc.csv', inclusionFlag: 'INCLUDE_BY_STRING',
-                              exclusionValues: 'Directories,Files,Namespaces,Interfaces,Traits,Classes,Abstract Classes,Concrete Classes,Final Classes,Non-Final Classes,Methods,Non-Static Methods,Static Methods,Public Methods,Non-Public Methods,Protected Methods,Private Methods,Functions,Named Functions,Anonymous Functions,Constants,Global Constants,Class Constants,Public Class Constants,Non-Public Class Constants,Attribute Accesses,Non-Static Attribute Accesses,Static Attribute Accesses,Method Calls,Non-Static Method Calls,Static Method Calls,Global Accesses,Global Variable Accesses,Super-Global Variable Accesses,Global Constant Accesses,Test Classes,Test Methods,Cyclomatic Complexity / Lines of Code,Cyclomatic Complexity / Number of Classes,Cyclomatic Complexity / Number of Methods,Classes Length (LLOC),Functions Length (LLOC),Average Function Length (LLOC),Average Class Length,Average Method Length,Average Methods per Class',
-                              url: '']]
+                group: 'phploc',
+                title: 'Size - Lines of Code',
+                style: 'line',
+                numBuilds: '100',
+                yaxis: 'Count',
+                csvSeries: [[file: 'build/logs/phploc.csv', inclusionFlag: 'OFF', url: '']]
 
             // Structure: counts of files, classes and methods
             plot csvFileName: 'phploc-structure.csv',
