@@ -52,5 +52,10 @@ pipeline {
                 }
             }
         }
+        stage('Execute Unit tests') {
+            steps {
+                sh './vendor/bin/phpunit'
+            }
+        }
     }
 }
