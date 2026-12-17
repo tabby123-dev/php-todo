@@ -53,7 +53,16 @@ pipeline {
             }
         }
         stage('Execute Unit tests') {
+            agent {
+                docker {
+                    image 'php:7.4-cli'
+                    args '-u root --network host'
+                }
+            }
             steps {
+                sh 'sed -i "s/deb.debian.org/archive.debian.org/g; s/security.debian.org/archive.debian.org/g; /buster-updates/d" /etc/apt/sources.list'
+                sh 'apt-get update && apt-get install -y git unzip libzip-dev'
+                sh 'docker-php-ext-install zip pdo_mysql'
                 sh './vendor/bin/phpunit'
             }
         }
