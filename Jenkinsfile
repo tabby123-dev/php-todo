@@ -152,7 +152,7 @@ pipeline {
         }
         stage('Deploy to Dev Environment') {
             steps {
-                build job: 'ansible-job/main', parameters: [[$class: 'StringParameterValue', name: 'inventory', value: 'dev']], propagate: true, wait: true
+                build job: 'ansible-job', parameters: [[$class: 'StringParameterValue', name: 'inventory', value: 'dev']], propagate: true, wait: true
             }
         }
     }
