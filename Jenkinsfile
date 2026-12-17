@@ -83,9 +83,9 @@ pipeline {
             }
             post {
                 always {
-                    sh 'ls -l build/logs/'
                     archiveArtifacts artifacts: 'build/logs/phploc.csv', allowEmptyArchive: true
 
+                    // 1. Size: lines of code (already working)
                     plot csvFileName: 'phploc-size.csv',
                         group: 'phploc',
                         title: 'Size - Lines of Code',
@@ -93,6 +93,39 @@ pipeline {
                         numBuilds: '100',
                         yaxis: 'Count',
                         csvSeries: [[file: 'build/logs/phploc.csv', inclusionFlag: 'OFF', url: '']]
+
+                    // 2. Structure: counts of files, namespaces, classes and methods
+                    plot csvFileName: 'phploc-structure.csv',
+                        group: 'phploc',
+                        title: 'Structure - Counts',
+                        style: 'line',
+                        numBuilds: '100',
+                        yaxis: 'Count',
+                        csvSeries: [[file: 'build/logs/phploc.csv', inclusionFlag: 'INCLUDE_BY_STRING',
+                                    exclusionValues: 'Directories,Files,Namespaces,Interfaces,Traits,Classes,Methods,Functions,Constants',
+                                    url: '']]
+
+                    // 3. Complexity and averages
+                    plot csvFileName: 'phploc-complexity.csv',
+                        group: 'phploc',
+                        title: 'Complexity and Averages',
+                        style: 'line',
+                        numBuilds: '100',
+                        yaxis: 'Value',
+                        csvSeries: [[file: 'build/logs/phploc.csv', inclusionFlag: 'INCLUDE_BY_STRING',
+                                    exclusionValues: 'Cyclomatic Complexity / Number of Methods,Cyclomatic Complexity / Number of Classes,Average Class Length,Average Method Length,Average Function Length (LLOC),Average Methods per Class',
+                                    url: '']]
+
+                    // 4. Testing: test classes and test methods
+                    plot csvFileName: 'phploc-testing.csv',
+                        group: 'phploc',
+                        title: 'Testing',
+                        style: 'line',
+                        numBuilds: '100',
+                        yaxis: 'Count',
+                        csvSeries: [[file: 'build/logs/phploc.csv', inclusionFlag: 'INCLUDE_BY_STRING',
+                                    exclusionValues: 'Test Classes,Test Methods',
+                                    url: '']]
                 }
             }
         }
