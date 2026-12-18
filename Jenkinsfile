@@ -1,7 +1,5 @@
 pipeline {
-    agent {
-        label: 'linux-agent'
-        }
+    agent { label  'linux-agent' }
 
     stages {
         stage("Initial cleanup") {
