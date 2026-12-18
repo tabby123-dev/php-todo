@@ -165,5 +165,17 @@ pipeline {
                 build job: 'ansible-job', parameters: [[$class: 'StringParameterValue', name: 'inventory', value: 'dev']], propagate: true, wait: true
             }
         }
+        stage('Deploy to Staging') {
+            when { branch pattern: 'release.*', comparator: 'REGEXP' }
+            steps { build job: 'ansible-job',
+            parameters: [string(name: 'inventory', value: 'staging')]}
+        }
+        stage('Deploy to Production') {
+            when { branch 'main' }
+            steps {
+                build job: 'ansible-job',
+                    parameters: [string(name: 'inventory', value: 'prod')]
+            }
+        }
     }  
 }
