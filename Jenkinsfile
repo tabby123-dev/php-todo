@@ -63,7 +63,7 @@ pipeline {
                 sh './vendor/bin/phpunit'
             }
         }
-        stage('Code Analysis') {
+        stage('Publish Analysis') {
             agent {
                 docker {
                     image 'php:7.4-cli'
@@ -126,6 +126,12 @@ pipeline {
                 }
             }
         }
+        stage('SonarQube Analysis') {
+            environment {scannerHome = tool 'SonarQube Scanner'}
+            steps {withSonarQubeEnv('SonarQubeServer') {
+                sh "${scannerHome}/bin/sonar-scanner"}
+            }
+        }
         stage('Package Artifact') {
             steps {
                 sh 'zip -qr php-todo.zip ${WORKSPACE}/*'
@@ -155,15 +161,5 @@ pipeline {
                 build job: 'ansible-job', parameters: [[$class: 'StringParameterValue', name: 'inventory', value: 'dev']], propagate: true, wait: true
             }
         }
-        stage('SonarQube Analysis') {
-            environment {
-                scannerHome = tool 'SonarQube Scanner'
-            }
-            steps {
-                withSonarQubeEnv('SonarQubeServer') {
-                    sh "${scannerHome}/bin/sonar-scanner"
-                }
-            }
-        }
-    }
+    }  
 }
