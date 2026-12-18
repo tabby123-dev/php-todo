@@ -127,9 +127,13 @@ pipeline {
             }
         }
         stage('SonarQube Analysis') {
+            when { branch pattern: "develop*| hotfix*| release*| main*", comparator: "REGEXP"}
             environment {scannerHome = tool 'SonarQube Scanner'}
             steps {withSonarQubeEnv('SonarQubeServer') {
-                sh "${scannerHome}/bin/sonar-scanner"}
+                sh "${scannerHome}/bin/sonar-scanner -Dproject.settings=sonar-project.properties"}
+                timeout(time: 1, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
             }
         }
         stage('Package Artifact') {
