@@ -155,5 +155,15 @@ pipeline {
                 build job: 'ansible-job', parameters: [[$class: 'StringParameterValue', name: 'inventory', value: 'dev']], propagate: true, wait: true
             }
         }
+        stage('SonarQube Analysis') {
+            environment {
+                scannerHome = tool 'SonarQube Scanner'
+            }
+            steps {
+                withSonarQubeEnv('SonarQubeServer') {
+                    sh "${scannerHome}/bin/sonar-scanner"
+                }
+            }
+        }
     }
 }
