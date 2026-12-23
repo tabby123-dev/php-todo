@@ -246,9 +246,5 @@ pipeline {
             }
         }
 
-        // Production is NOT deployed from this pipeline. A main build makes a new artifact that
-        // no staging test has seen. Promote the build that passed staging instead: run the
-        // ansible-job with inventory=prod and APP_VERSION=<that build number>. The job still
-        // requires manual approval before prod changes.
     }
 }
