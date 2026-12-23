@@ -77,6 +77,8 @@ pipeline {
                 // phpunit.xml writes clover.xml (coverage) and junit.xml (test results) here.
                 sh 'mkdir -p build/logs build/coverage'
                 sh './vendor/bin/phpunit'
+                stash name: 'reports', includes: 'build/logs/**'
+                sh 'chown -R 103:105 .'
             }
             post {
                 always {
@@ -155,6 +157,13 @@ pipeline {
             when { branch pattern: "^(develop|hotfix|release|main).*", comparator: "REGEXP" }
             environment { scannerHome = tool 'SonarQube Scanner' }
             steps {
+                // Restore the coverage and test reports from the test stage
+                unstash 'reports'
+
+                // Rewrite the @2 workspace paths so SonarQube can match the files
+                sh 'sed -i "s|/var/lib/jenkins/workspace/todo-pipeline_main@2|/var/lib/jenkins/workspace/todo-pipeline_main|g" build/logs/clover.xml'
+                sh 'grep -m3 "<file name" build/logs/clover.xml'
+
                 // withSonarQubeEnv supplies the server URL and token configured in Jenkins.
                 withSonarQubeEnv('SonarQubeServer') {
                     sh "${scannerHome}/bin/sonar-scanner -Dproject.settings=sonar-project.properties"
