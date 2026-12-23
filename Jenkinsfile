@@ -174,9 +174,8 @@ pipeline {
         stage('Quality Gate') {
             when { branch pattern: "^(develop|hotfix|release|main).*", comparator: "REGEXP" }
             steps {
-                // SonarQube reports the result back to Jenkins through the webhook.
-                // The old 1-minute limit was too short for that callback, so it is now 5.
-                // If the webhook never arrives, the build fails here instead of hanging.
+                // Wait for the SonarQube analysis to finish and get the quality gate result.
+                // If the quality gate fails, abort the pipeline. 
                 timeout(time: 5, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
                 }
@@ -235,7 +234,7 @@ pipeline {
             }
         }
 
-        stage('Deploy to Staging') {
+        stage('Deploy to Production') {
             when { branch pattern: 'release.*', comparator: 'REGEXP' }
             steps {
                 build job: 'ansible-job',
