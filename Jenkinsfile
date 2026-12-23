@@ -1,5 +1,7 @@
 pipeline {
-    agent any
+    agent {
+        label 'linux-agent'
+    }
 
     environment {
         // One version per build. The same number names the Artifactory path and
