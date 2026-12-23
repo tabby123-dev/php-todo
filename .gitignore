@@ -1,1 +1,25 @@
+# Secrets and per-machine settings
 .env
+.env.*
+!.env.sample
+
+# Dependencies are installed by "composer install" and must not be committed
+/vendor/
+/node_modules/
+
+# Build output and packaged artifacts
+/build/
+/php-todo-*.zip
+
+# Laravel runtime files
+/storage/
+/bootstrap/cache/*.php
+
+# Test caches
+.phpunit.result.cache
+
+# Editors and OS files
+.idea/
+.vscode/
+.DS_Store
+public/hot
