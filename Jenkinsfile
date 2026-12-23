@@ -189,23 +189,28 @@ pipeline {
                 sh 'composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist'
                 // Zip relative paths (not ${WORKSPACE}/*). Leave out secrets and runtime or test files.
                 sh 'zip -qr "${ARTIFACT_ZIP}" . -x ".git/*" ".env" "build/*" "tests/*" "storage/*" "bootstrap/cache/*.php" "*.zip" ".idea/*" ".vscode/*" "node_modules/*"'
+                stash name: 'bundle', includes: "${env.ARTIFACT_ZIP}"
             }
         }
 
         stage('Upload Artifact to Artifactory') {
             steps {
+                unstash 'bundle'
                 script {
+                    if (!fileExists(env.ARTIFACT_ZIP)) {
+                        error "Bundle ${env.ARTIFACT_ZIP} was not restored from the bundle stage"
+                    }
                     def server = Artifactory.server 'Artifactory-Server'
                     def uploadSpec = """{
-                       "files": [
-                       {
-                       "pattern": "${ARTIFACT_ZIP}",
-                       "target": "example-repo-local/php-todo/${APP_VERSION}/",
-                       "props": "type=zip;status=ready;build.number=${BUILD_NUMBER}"
-                       }
-                       ]
+                    "files": [
+                    {
+                    "pattern": "${env.ARTIFACT_ZIP}",
+                    "target": "example-repo-local/php-todo/${env.APP_VERSION}/",
+                    "props": "type=zip;status=ready;build.number=${env.BUILD_NUMBER}"
+                    }
+                    ]
                     }"""
-                    server.upload spec: uploadSpec
+                    server.upload spec: uploadSpec, failNoOp: true
                 }
             }
         }
