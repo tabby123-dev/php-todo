@@ -239,7 +239,7 @@ pipeline {
             steps {
                 build job: 'ansible-job',
                     parameters: [
-                        string(name: 'inventory', value: 'staging'),
+                        string(name: 'inventory', value: 'prod'),
                         string(name: 'APP_VERSION', value: "${APP_VERSION}")
                     ],
                     propagate: true, wait: true
